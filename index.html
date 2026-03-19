@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le savais-tu ? – 2nde C COSAJEBA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image-more/3.4.0/dom-to-image-more.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;600&display=swap');
+</style>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0D1B2A;
+    --gold:   #C9973A;
+    --gold2:  #E8B95A;
+    --cream:  #F5EFE0;
+    --rust:   #8B3A2A;
+    --white:  #FFFFFF;
+    --card-w: 540px;
+  }
+
+  body {
+    background: #1a1a2e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 32px 16px;
+    font-family: 'DM Sans', sans-serif;
+    gap: 24px;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,151,58,0.3);
+    border-radius: 50px;
+    padding: 10px 20px;
+    color: #aaa;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .controls button {
+    background: var(--gold);
+    border: none;
+    color: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .controls button:hover { background: var(--gold2); transform: scale(1.04); }
+  .controls button:disabled { background: #333; color: #666; cursor: default; transform: none; }
+  #counter { color: var(--gold); font-weight: 600; min-width: 80px; text-align: center; }
+  .hint { font-size: 12px; color: #666; text-align: center; }
+
+  /* ── DOWNLOAD BUTTON ── */
+  .btn-download {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-download:hover { background: var(--gold); color: var(--navy); }
+  .btn-download.loading { opacity: 0.6; cursor: wait; }
+  .btn-download svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ── CARD WRAPPER ── */
+  .card-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* ── FLYER CARD ── */
+  .card {
+    width: var(--card-w);
+    min-height: 480px;
+    background: var(--cream);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,151,58,0.2);
+  }
+
+  /* Geometric background shapes */
+  .card::before {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,151,58,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(13,27,42,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--navy);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .group-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .logo-zone {
+    width: 52px;
+    height: 52px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: rgba(201,151,58,0.08);
+    flex-shrink: 0;
+  }
+  .logo-zone img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .logo-placeholder {
+    font-size: 8px;
+    color: rgba(201,151,58,0.5);
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.2;
+  }
+
+  /* ── GOLD RULE ── */
+  .gold-rule {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold2) 50%, var(--gold) 100%);
+    flex-shrink: 0;
+  }
+
+  /* ── HEADER SECTION ── */
+  .header {
+    padding: 20px 28px 12px;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .tag-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+  .num-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(13,27,42,0.3);
+  }
+  .headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .headline em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    margin: 0 28px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+    flex-shrink: 0;
+  }
+
+  /* ── BODY ── */
+  .body {
+    padding: 18px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 2;
+  }
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    line-height: 0.6;
+    color: rgba(201,151,58,0.18);
+    margin-bottom: 2px;
+    margin-left: -6px;
+    flex-shrink: 0;
+  }
+  .capsule-text {
+    font-size: 15.5px;
+    font-weight: 400;
+    color: #2a2a2a;
+    line-height: 1.75;
+  }
+  .capsule-text.short {
+    font-size: 22px;
+    line-height: 1.65;
+    padding: 12px 0 8px;
+  }
+  .capsule-text.medium {
+    font-size: 18px;
+    line-height: 1.7;
+    padding: 6px 0 4px;
+  }
+  .capsule-text strong {
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  /* bullet items rendered as divs */
+  .bullet-item {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 14.5px;
+  }
+  .bullet-item::before {
+    content: '▸';
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── SOURCE ── */
+  .source-bar {
+    margin: 0 28px 16px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--gold);
+    background: rgba(13,27,42,0.04);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .source-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .source-text {
+    font-size: 11px;
+    color: #555;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+	margin-top: auto;
+    background: var(--navy);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+  .footer-right {
+    font-size: 9px;
+    color: rgba(201,151,58,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── NAV DOTS ── */
+  .dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 540px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    border: none;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+  .dot:hover { background: rgba(201,151,58,0.5); }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button id="prevBtn" onclick="navigate(-1)" disabled>← Précédent</button>
+  <span id="counter">1 / 27</span>
+  <button id="nextBtn" onclick="navigate(1)">Suivant →</button>
+</div>
+<p class="hint">Navigue entre les capsules puis clique sur le bouton pour télécharger</p>
+
+<button class="btn-download" id="dlBtn" onclick="downloadCard()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+  Télécharger cette capsule
+</button>
+
+<div class="card-wrap">
+  <div class="card" id="flyer">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="group-name">2nde C · COSAJEBA · 2009-2010</div>
+      <div class="logo-zone" id="logoZone">
+        <!-- Remplace le src par le chemin de ton logo -->
+        <img src="logo-2.jpg" alt="Logo">
+      </div>
+    </div>
+
+    <div class="gold-rule"></div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="tag-row">
+        <span class="tag">Le savais-tu ?</span>
+        <span class="num-badge" id="numBadge">#1 / 27</span>
+      </div>
+      <div class="headline">Le&nbsp;<em>savais&#8209;tu&nbsp;?</em></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- BODY -->
+    <div class="body">
+      <div class="quote-mark">"</div>
+      <div class="capsule-text" id="capsuleText"></div>
+    </div>
+
+    <!-- SOURCE -->
+    <div class="source-bar">
+      <div class="source-label">Source</div>
+      <div class="source-text" id="sourceText"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-brand">Tontine · Règlements du groupe</div>
+      <div class="footer-right">Promotion 2009 – 2010</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DOTS -->
+<div class="dots" id="dots"></div>
+
+<script>
+const capsules = [
+  {
+    texte: "La tontine est une <strong>activité facultative</strong> dans le groupe. Personne n'est obligé d'y participer.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le montant de base de la tontine est de <strong>10 000 FCFA par nom</strong>. Un membre peut cotiser plusieurs noms : dans ce cas, son montant mensuel sera équivalent à son nombre de noms (ex. : 2 noms = 20 000 FCFA).",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Les cotisations se font exclusivement par dépôt <strong>Orange Money ou MTN Mobile Money</strong>, uniquement le <strong>14 du mois</strong> ou le <strong>15 du mois avant 15h00</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le montant exact à déposer est de <strong>10 200 FCFA</strong> (et non 10 000 FCFA). Les 200 FCFA supplémentaires couvrent les frais de transaction.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Après tout dépôt de tontine, le membre doit <strong>envoyer une confirmation à la trésorière</strong> — de préférence une capture d'écran de la transaction.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "En cas de retard (dépôt effectué après 15h00 le 15 du mois), une <strong>pénalité de 1 000 FCFA</strong> s'applique. Le montant total à verser devient alors :<br><strong>10 200 + 1 000 = 11 200 FCFA</strong>",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "L'ordre de passage des bénéficiaires est déterminé par <strong>tirage au sort</strong>. Le nombre de bénéficiaires correspond au nombre total de noms enregistrés dans la tontine.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Tout membre du bureau général qui adhère à la tontine occupe <strong>automatiquement le même poste dans le bureau de la tontine</strong>. Ex. : si le censeur du groupe adhère, il devient automatiquement censeur de la tontine.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Si tous les membres du bureau général n'adhèrent pas à la tontine, un <strong>vote sera organisé</strong> pour pourvoir les postes vacants au sein du bureau de la tontine.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le fond de caisse de cotisation peut être utilisé pour <strong>cotiser à la place d'un membre en cas d'empêchement</strong>. Un délai lui sera accordé pour rembourser, avec une sanction éventuelle en cas de non-respect.",
+    source: "Compte rendu troisième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Il existe <strong>deux fonds de caisse distincts</strong> dans le groupe :\n• Le fond de caisse de <strong>cotisation</strong> (lié à la tontine)\n• Le fond de caisse de <strong>secours</strong> (pour les situations d'urgence)",
+    source: "Compte rendu troisième réunion – Groupe 2nde C 2009-2010 COSAJEBA",
+    bullets: true
+  },
+  {
+    texte: "Le fond de caisse de cotisation est <strong>obligatoire</strong> pour tout membre qui souhaite participer à la tontine.",
+    source: "Compte rendu troisième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le fond de caisse de secours <strong>n'est pas obligatoire</strong> : chaque membre est libre d'y adhérer ou non.",
+    source: "Compte rendu troisième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le montant du fond de caisse de secours est de <strong>25 500 FCFA par membre</strong> (plus les frais d'entretien du compte bancaire, à déterminer).",
+    source: "Statut – Groupe 2ndeC Promotion 2009-2010 COSAJEBA (Version S1.2 – Juin 2025)"
+  },
+  {
+    texte: "Tout membre dont le fond de caisse de secours <strong>n'est pas à jour</strong> ne peut <strong>pas bénéficier d'une aide</strong> du groupe en cas de situation difficile.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Une fois adhéré au fond de caisse de secours, la contribution est <strong>obligatoire pour tous les adhérents</strong> lorsqu'un des leurs bénéficie d'une aide.",
+    source: "Statut – Groupe 2ndeC Promotion 2009-2010 COSAJEBA (Version S1.2 – Juin 2025)"
+  },
+  {
+    texte: "Le fond de caisse de secours couvre uniquement ces situations :\n• Décès d'un membre : <strong>15 300 FCFA</strong>\n• Décès d'un conjoint <strong>OU</strong> d'un parent: <strong>10 200 FCFA</strong>\n• Décès d'un enfant <strong>OU</strong> Mariage : <strong>5 100 FCFA</strong>",
+    source: "Statut – Groupe 2ndeC Promotion 2009-2010 COSAJEBA (Version S1.2 – Juin 2025)",
+    bullets: true
+  },
+  {
+    texte: "Le parent d'un membre <strong>n'est pas forcément son parent biologique</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "L'aide pour <strong>décès d'un conjoint</strong> est reçue <strong>une (01) seule fois</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "L'aide pour <strong>décès d'un parent</strong> est reçue <strong>au plus deux (02) fois</strong>, soit une fois pour le père et une fois pour la mère.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "L'aide pour <strong>mariage</strong> est reçue <strong>une (01) seule fois</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Un <strong>compte bancaire</strong> sera créé au nom de la trésorière pour sécuriser les fonds de secours du groupe.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "La <strong>caisse d'épargne</strong> est une activité facultative liée à la tontine. Chaque membre épargne à sa convenance.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Un membre peut bénéficier d'un <strong>prêt sur son épargne</strong>, à condition d'avoir un certain montant épargné et de présenter un <strong>avaliste</strong> (une personne se portant garant du prêt).",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Le taux d'intérêt des prêts sur épargne est de <strong>3,5% par mois</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Les intérêts générés par les prêts sont redistribués à tous les épargnants <strong>deux fois par an</strong> : chaque <strong>30 juin</strong> et chaque <strong>30 décembre</strong>. La redistribution est proportionnelle aux montants épargnés par chacun.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  },
+  {
+    texte: "Toute <strong>action ou initiative personnelle</strong> lancée dans le groupe sans consultation préalable du bureau <strong>sera sanctionnée</strong>.",
+    source: "Compte rendu cinquième réunion – Groupe 2nde C 2009-2010 COSAJEBA"
+  }
+];
+
+let current = 0;
+const total = capsules.length;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.title = `Capsule ${i+1}`;
+  d.onclick = () => { current = i; render(); };
+  dotsEl.appendChild(d);
+}
+
+function renderText(c) {
+  if (!c.bullets) return c.texte;
+  // Convert \n• lines to bullet-item divs
+  const lines = c.texte.split('\n');
+  return lines.map((l, i) => {
+    if (i === 0) return `<span>${l}</span>`;
+    if (l.startsWith('•')) {
+      return `<div class="bullet-item">${l.slice(1).trim()}</div>`;
+    }
+    return `<span>${l}</span>`;
+  }).join('');
+}
+
+async function downloadCard() {
+  const btn = document.getElementById('dlBtn');
+  btn.classList.add('loading');
+  btn.textContent = '⏳ Export en cours…';
+
+  const card = document.getElementById('flyer');
+  const filename = `le_savais_tu_${String(current + 1).padStart(2, '0')}.png`;
+
+  try {
+    await document.fonts.ready;
+
+    const scale = 3;
+    const rect  = card.getBoundingClientRect();
+
+    const dataUrl = await domtoimage.toPng(card, {
+      width:  rect.width  * scale,
+      height: rect.height * scale,
+      style: {
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left',
+        width:  rect.width  + 'px',
+        height: rect.height + 'px',
+      },
+      bgcolor: '#F5EFE0',
+      imagePlaceholder: undefined,
+      cacheBust: true,
+    });
+
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    link.click();
+
+  } catch(e) {
+    console.error('dom-to-image a échoué :', e);
+    alert('Export impossible automatiquement.\n\nAlternative :\n1. Clic droit sur la carte\n2. "Inspecter"\n3. Clic droit sur le div#flyer → "Capture node screenshot"');
+  }
+
+  btn.classList.remove('loading');
+  btn.innerHTML = svgIcon + ' Télécharger cette capsule';
+}
+
+const svgIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+function render() {
+  const c = capsules[current];
+  const el = document.getElementById('capsuleText');
+  el.innerHTML = renderText(c);
+  // Adapt font size to text length
+  const len = c.texte.replace(/<[^>]+>/g, '').length;
+  el.classList.remove('short', 'medium');
+  if (len < 80) el.classList.add('short');
+  else if (len < 160) el.classList.add('medium');
+  document.getElementById('sourceText').textContent = c.source;
+  document.getElementById('numBadge').textContent = `#${current+1} / ${total}`;
+  document.getElementById('counter').textContent = `${current+1} / ${total}`;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === current));
+}
+
+function navigate(dir) {
+  current = Math.max(0, Math.min(total - 1, current + dir));
+  render();
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+render();
+</script>
+</body>
+</html>
